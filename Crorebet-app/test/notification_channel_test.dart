@@ -36,6 +36,11 @@ void main() {
     expect(show.arguments['platformSpecifics']['largeIcon'], 'notification_large_icon');
     expect(show.arguments['platformSpecifics']['styleInformation']['bigText'], 'Your bid was accepted');
     calls.clear();
+    await showBackgroundMessage(const RemoteMessage(data: {
+      'title': 'Support', 'body': 'You have a new reply.', 'type': 'support', 'ticketId': '1042'
+    }), notificationsEnabled: true);
+    expect(calls.singleWhere((c) => c.method == 'show').arguments['payload'], 'support/1042');
+    calls.clear();
     await showBackgroundMessage(const RemoteMessage(data: {'title': 'Bid placed', 'body': 'Your bid was accepted'}), notificationsEnabled: false);
     expect(calls, isEmpty);
     await showBackgroundMessage(const RemoteMessage(notification: RemoteNotification(title: 'Shown by Android'), data: {'body': 'Already shown'}), notificationsEnabled: true);

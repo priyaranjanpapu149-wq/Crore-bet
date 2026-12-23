@@ -39,6 +39,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Device-Id'],
 }));
 app.use(cookieParser());
+app.use('/api/support', express.json({ limit: '48kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.disable('x-powered-by');
@@ -96,7 +97,9 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 
 app.listen(Number(PORT), '0.0.0.0', () => {
   console.log(`\n🚀 Crorebet API on http://0.0.0.0:${PORT}\n`);
-  startScheduler();
+  if (process.env.NODE_ENV === 'production' || process.env.DISABLE_LOCAL_SCHEDULER !== 'true') {
+    startScheduler();
+  }
 });
 
 export default app;

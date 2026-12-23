@@ -236,6 +236,9 @@ class ApiService {
           }
 
           originalRequest.headers['Authorization'] = 'Bearer $newToken';
+          if (originalRequest.data is FormData) {
+            originalRequest.data = (originalRequest.data as FormData).clone();
+          }
           final retryDio = Dio(BaseOptions(
             baseUrl: ApiConfig.baseUrl,
             connectTimeout: ApiConfig.connectTimeout,
@@ -716,9 +719,12 @@ class ApiService {
     return r.data;
   }
 
-  Future<List<dynamic>> getSupportMessages() async {
-    final response = await _dio.get('api/support/user/messages');
-    return response.data['data'] as List<dynamic>;
+  Future<Map<String, dynamic>> supportInbox({int? ticketId, bool wait = false, CancelToken? cancel}) async {
+    final response = await _dio.get('api/support/user/tickets',queryParameters:{
+      'id': ?ticketId,
+      if(wait) 'wait':1,
+    },cancelToken:cancel);
+    return response.data['data'] as Map<String,dynamic>;
   }
 
   Future<List<dynamic>> getSupportQuestions() async {
@@ -726,8 +732,33 @@ class ApiService {
     return response.data['data'] as List<dynamic>;
   }
 
-  Future<void> sendSupportMessage(String message) async {
-    await _dio.post('api/support/user/messages', data: {'message': message});
+  Future<Map<String,dynamic>> askSupport(String question) async {
+    final response = await _dio.post('api/support/user/ask', data:{'question':question});
+    return response.data['data'] as Map<String,dynamic>;
+  }
+  Future<void> dismissSupportAnswer(String id) async {
+    await _dio.post('api/support/user/resolve',data:{'draftId':id});
+  }
+  Future<void> confirmSupport(int ticketId) async {
+    await _dio.post('api/support/user/tickets/$ticketId/confirm');
+  }
+  Future<void> sendSupportMessage(String message,{String? draftId,int? ticketId,Uint8List? attachment}) async {
+    final fields = {
+      'message':message,
+      'draftId': ?draftId,
+      'ticketId': ?ticketId,
+    };
+    final data = attachment==null ? fields : FormData.fromMap({
+      ...fields,'attachment': MultipartFile.fromBytes(attachment,filename:'support-media'),
+    });
+    await _dio.post('api/support/user/messages',data:data,options:Options(
+      contentType:attachment==null ? Headers.jsonContentType : Headers.multipartFormDataContentType,
+      sendTimeout:const Duration(seconds:60),
+    ));
+  }
+  Future<Uint8List> supportImage(String id) async {
+    final response=await _dio.get<List<int>>('api/support/user/attachments/$id',options:Options(responseType:ResponseType.bytes));
+    return Uint8List.fromList(response.data!);
   }
 
   Future<void> logout() async {

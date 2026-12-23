@@ -97,6 +97,7 @@ void main() {
       child: const MaterialApp(home: HomeScreen()),
     ));
     await tester.pump();
+    expect(find.text('Namaste!'), findsOneWidget);
     final header = find.byKey(const ValueKey('home_header'));
     final headerImages = find.descendant(of: header, matching: find.byType(Image));
     expect(headerImages, findsOneWidget);

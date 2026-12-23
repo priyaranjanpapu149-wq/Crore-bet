@@ -1,6 +1,9 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show MaterialPageRoute;
+import '../main.dart' show appNavigatorKey;
+import '../screens/support/support_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // 🚀 ADDED
 import '../services/api_service.dart';
 import '../services/secure_storage.dart';
@@ -9,6 +12,20 @@ import 'notification_service.dart';
 import 'notification_channel.dart';
 
 class FcmService {
+  static int? _pendingTicket;
+  static bool _tapHandlerReady=false;
+  static void _supportTap(Map<String,dynamic> data) {
+    if(data['type'] != 'support')return;
+    _pendingTicket=int.tryParse(data['ticketId']?.toString()??'');
+    openPendingSupport();
+  }
+  static void openPendingSupport(){
+    final id=_pendingTicket;
+    final nav=appNavigatorKey.currentState;
+    if(id==null||nav==null||AuthProvider.current?.isLoggedIn!=true)return;
+    _pendingTicket=null;
+    nav.push(MaterialPageRoute<void>(builder:(_)=>SupportScreen(ticketId:id)));
+  }
   static bool _initialized = false;
   static bool _listenersRegistered = false;
 
@@ -39,6 +56,14 @@ class FcmService {
 
     try {
       final messaging = FirebaseMessaging.instance;
+      if(!_tapHandlerReady) {
+        await NotificationChannelSetup.registerTaps((payload){
+          if(payload!=null && payload.startsWith('support/')){
+            _supportTap({'type':'support','ticketId':payload.substring(8)});
+          }
+        });
+        _tapHandlerReady=true;
+      }
       debugPrint('[FCM] messaging instance ready');
       await NotificationChannelSetup.init();
       await messaging.requestPermission();
@@ -66,7 +91,7 @@ class FcmService {
               data['message']?.toString() ??
               '',
           subtitle: 'now',
-          onTap: () {},
+          onTap: () => _supportTap(data),
         );
 
         // 🚀 Refresh wallet + user data immediately when FCM arrives
@@ -79,6 +104,7 @@ class FcmService {
       });
 
       FirebaseMessaging.onMessageOpenedApp.listen((msg) async {
+        _supportTap(msg.data);
         debugPrint('[FCM] opened from background: ${msg.data}');
 
         // 🚀 Refresh wallet when user taps the notification
@@ -105,6 +131,7 @@ class FcmService {
 
       final initial = await messaging.getInitialMessage();
       if (initial != null) {
+        _supportTap(initial.data);
         debugPrint('[FCM] cold start from: ${initial.data}');
 
         // 🚀 Refresh wallet on cold-start from notification
@@ -175,6 +202,7 @@ class FcmService {
 
   /// Call this on logout so the next login re-inits for the new user.
   static void reset() {
+    _pendingTicket = null;
     _initialized = false;
     debugPrint('[FCM] reset');
   }
@@ -200,6 +228,8 @@ Future<void> showBackgroundMessage(RemoteMessage message, {required bool notific
     final body = message.data['body']?.toString() ?? message.data['message']?.toString() ?? '';
     if (body.isNotEmpty) {
       await NotificationChannelSetup.show(
+        payload: message.data['type']=='support' && message.data['ticketId']!=null
+            ? 'support/${message.data['ticketId']}' : null,
         id: (message.messageId ?? DateTime.now().microsecondsSinceEpoch.toString()).hashCode & 0x7fffffff,
         title: title,
         body: body,

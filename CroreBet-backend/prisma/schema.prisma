@@ -85,6 +85,8 @@ model User {
   bankDetails  BankDetail[]
   chatMessages ChatMessage[]
   supportConversation SupportConversation?
+  supportTickets SupportTicket[]
+  supportDraft SupportDraft?
   upiVerifs    UpiVerification[]
 
   @@index([mobile])
@@ -415,12 +417,43 @@ model ChatMessage {
   sender    String
   message   String
   read      Boolean  @default(false)
+  ticketId Int?
+  ticket SupportTicket? @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  attachmentType String?
+  attachment Bytes?
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([ticketId, createdAt])
   @@map("chat_messages")
+}
+
+model SupportDraft {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id String @unique @default(uuid())
+  question String
+  answer String
+  topic String
+  @@map("support_drafts")
+}
+
+model SupportTicket {
+  id Int @id @default(autoincrement())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic String
+  status String @default("pending")
+  agentId String?
+  agentName String?
+  confirmed Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages ChatMessage[]
+  @@index([userId, updatedAt])
+  @@map("support_tickets")
 }
 
 model SupportConversation {

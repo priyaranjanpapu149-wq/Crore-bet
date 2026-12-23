@@ -1,10 +1,7 @@
-import '../../widgets/flame_border.dart';
 import '../../widgets/flame_text.dart';
-import '../../widgets/theme_hover_shadow.dart';
 import '../../widgets/app_toast.dart';
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,7 +12,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/market_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/settings_provider.dart';
-import '../../services/api_service.dart';
+import '../../services/fcm_service.dart';
 import '../../utils/whatsapp_helper.dart';
 import '../../widgets/home/app_drawer.dart';
 import '../../widgets/home/market_card.dart';
@@ -36,13 +33,15 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  int _navIndex = 2;
+  final int _navIndex = 2;
   Timer? _tick;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      FcmService.openPendingSupport();
       context.read<MarketProvider>().loadMarkets();
     });
     _tick = Timer.periodic(const Duration(seconds: 30), (_) {

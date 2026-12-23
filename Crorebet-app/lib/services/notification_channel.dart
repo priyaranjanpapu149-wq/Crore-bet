@@ -9,17 +9,33 @@ class NotificationChannelSetup {
   static const String channelName = 'Match Results & Alerts';
   static const String channelDesc = 'Result drops, wallet credits, wins';
 
-  static Future<void> show({required int id, required String title, required String body}) async {
+  static const _settings = InitializationSettings(
+    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    iOS: DarwinInitializationSettings(),
+  );
+
+  static Future<void> registerTaps(void Function(String?) onTap) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     final plugin = FlutterLocalNotificationsPlugin();
-    await plugin.initialize(settings: const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(),
-    ));
+    await plugin.initialize(
+      settings: _settings,
+      onDidReceiveNotificationResponse: (response) => onTap(response.payload),
+    );
+    final launch = await plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp == true) {
+      onTap(launch?.notificationResponse?.payload);
+    }
+  }
+
+  static Future<void> show({required int id, required String title, required String body, String? payload}) async {
+    final plugin = FlutterLocalNotificationsPlugin();
+    await plugin.initialize(settings: _settings);
     await init();
     await plugin.show(
       id: id,
       title: title,
       body: body,
+      payload: payload,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           channelId, channelName,

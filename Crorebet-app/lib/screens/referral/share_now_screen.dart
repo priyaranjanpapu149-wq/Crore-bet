@@ -14,7 +14,7 @@ import '../../widgets/cosmic_background.dart';
 @visibleForTesting
 String cbShareBranding(String message) => message
     .replaceAll(
-      RegExp(r'https?://(?:www\.)?magicbossapp\.com(?=/|\?|#|$)', caseSensitive: false),
+      RegExp(r'https?://(?:www\.)?crorebetapp\.com(?=/|\?|#|$)', caseSensitive: false),
       'https://crorebet.com',
     )
     .replaceAll(

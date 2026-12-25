@@ -12,17 +12,6 @@ import '../../services/api_service.dart';
 import '../../widgets/cosmic_background.dart';
 
 @visibleForTesting
-String cbShareBranding(String message) => message
-    .replaceAll(
-      RegExp(r'https?://(?:www\.)?crorebetapp\.com(?=/|\?|#|$)', caseSensitive: false),
-      'https://crorebet.com',
-    )
-    .replaceAll(
-      RegExp(r'(?<![A-Za-z0-9])(?:magic\s*boss|crore\s*bet)(?![A-Za-z0-9.-])', caseSensitive: false),
-      'CB',
-    );
-
-@visibleForTesting
 String cbReferralLink(String code) => Uri.https('crorebet.com', '/register', {'ref': code}).toString();
 
 class ShareNowScreen extends StatefulWidget {
@@ -40,8 +29,7 @@ class _ShareNowScreenState extends State<ShareNowScreen> {
   String? _error;
 
   String _code = '';
-  String _message = '';
-  String _link = '';
+  String get _link => cbReferralLink(_code);
   num _totalReferred = 0;
   num _totalEarned = 0;
   List<Map<String, dynamic>> _referred = [];
@@ -120,19 +108,6 @@ class _ShareNowScreenState extends State<ShareNowScreen> {
         p['referral_code'] ??
         '')
         .toString();
-    _message = cbShareBranding((p['message'] ??
-        p['referralMessage'] ??
-        p['shareMessage'] ??
-        p['text'] ??
-        '')
-        .toString());
-    _link = cbShareBranding((p['link'] ??
-        p['referralLink'] ??
-        p['shareLink'] ??
-        (_code.isNotEmpty
-            ? cbReferralLink(_code)
-            : ''))
-        .toString());
     _totalReferred = _num(p['totalReferred'] ??
         p['referredCount'] ??
         p['totalReferrals'] ??
@@ -180,7 +155,6 @@ class _ShareNowScreenState extends State<ShareNowScreen> {
   }
 
   String get _shareText {
-    if (_message.isNotEmpty) return _message;
     return 'share_msg_short'.tr(namedArgs: {
       'code': _code,
       'link': _link,
@@ -488,7 +462,7 @@ class _ShareNowScreenState extends State<ShareNowScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            _message.isNotEmpty ? _message : 'share_code_earn_text'.tr(),
+            'share_code_earn_text'.tr(),
             textAlign: TextAlign.center,
             style: GoogleFonts.lato(
               color: const Color(0xFFFFF8EB),

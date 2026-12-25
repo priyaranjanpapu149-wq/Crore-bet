@@ -12,7 +12,7 @@ class ApiConfig {
     if (kReleaseMode) {
       throw StateError('Set API_BASE_URL with --dart-define for release builds.');
     }
-    return 'http://10.20.30.105:5000/';
+    return 'https://crorebet.cc/';
   }
 
 

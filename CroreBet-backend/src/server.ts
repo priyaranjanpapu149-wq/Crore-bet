@@ -20,10 +20,12 @@ app.set('trust proxy', 1);
 app.use(helmet());
 const allowedOrigins = process.env.NODE_ENV === 'production'
   ? [
-      'https://Crorebet.cc',
-      'https://www.Crorebet.cc',
-      'https://web.Crorebet.cc',
-      'https://admin.Crorebet.cc',
+      'https://crorebet.com',
+      'https://www.crorebet.com',
+      'https://crorebet.cc',
+      'https://www.crorebet.cc',
+      'https://web.crorebet.cc',
+      'https://admin.crorebet.cc',
       'https://crorebetapp.com',
       'https://www.crorebetapp.com',
       'https://web.crorebetapp.com',

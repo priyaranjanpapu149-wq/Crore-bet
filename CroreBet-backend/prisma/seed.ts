@@ -89,9 +89,9 @@ async function main() {
   const rates = [
     { key: 'rate_single',      value: '10' },
     { key: 'rate_jodi',        value: '100' },
-    { key: 'rate_singlepatti', value: '150' },
-    { key: 'rate_doublepatti', value: '300' },
-    { key: 'rate_triplepatti', value: '700' },
+    { key: 'rate_singlepatti', value: '160' },
+    { key: 'rate_doublepatti', value: '320' },
+    { key: 'rate_triplepatti', value: '1000' },
     { key: 'rate_familypanna', value: '1400' },
     { key: 'rate_cyclepatti',  value: '1500' },
     { key: 'rate_groupjodi',   value: '100' },
@@ -101,7 +101,7 @@ async function main() {
     { key: 'rate_odd_even',    value: '2' },
     { key: 'rate_red_bracket', value: '100' },
     { key: 'rate_halfsangam',  value: '1200' },
-    { key: 'rate_fullsangam',  value: '10000' },
+    { key: 'rate_fullsangam',  value: '12000' },
   ];
 
   for (const r of rates) {

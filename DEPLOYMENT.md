@@ -15,11 +15,11 @@ npm start
 
 Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `AES_KEY`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, and `BREVO_SENDER_NAME` in the server environment. Admin two-factor authentication also needs `ADMIN_JWT_SECRET`. Configure `MC_AUTH_TOKEN` and `MC_CUSTOMER_ID` for password-recovery OTPs, and `FIREBASE_SERVICE_ACCOUNT` or a server-side Firebase service-account file for push notifications. Do not commit credentials. Set `UPLOAD_ROOT` to the existing upload directory (default `/var/www/rajvardhan/uploads`); the backend user must be able to write there. Configure the web server to serve `/uploads/` from this same directory without executing uploaded files, and persist it across deployments.
 
-Back up the database, then run `npx prisma migrate deploy` against the intended production database before starting the updated backend. The support status table requires migration `20261126150000_add_support_conversation_status`. If the actual frontend origins differ from the origins already in `src/server.ts`, set `CORS_ORIGINS` to a comma-separated list of exact HTTPS origins. Run one scheduler instance until a distributed scheduler is configured.
+Back up the database, then run `npx prisma migrate deploy` against the intended production database before starting the updated backend. The current support inbox requires `20261223090000_support_tickets`. If the actual frontend origins differ from the origins already in `src/server.ts`, set `CORS_ORIGINS` to a comma-separated list of exact HTTPS origins. Run one scheduler instance until a distributed scheduler is configured.
 
 ## Website and admin
 
-Run `npm ci` and `npm run build` separately in `CroreBet` and `CroreBet-admin`. Set `VITE_APP_DOWNLOAD_URL` to the final APK download URL when building the website. Serve each `dist` directory from its own host. The web server must proxy `/api` to the backend and send frontend routes to `index.html`; the Vite development proxy does not apply to production builds. Use HTTPS and preserve the forwarded protocol so admin cookies work correctly.
+Run `npm ci` and `npm run build` separately in `CroreBet` and `CroreBet-admin`. Publish the signed APK at `/apk/crorebetapp.apk` on the website, or set `VITE_APP_DOWNLOAD_URL` to the final APK URL when building the website. Serve each `dist` directory from its own host. Proxy `/api` to the backend and route frontend URLs such as `/register` and `/support` to the respective `index.html`. Serve `/apk/` and `/uploads/` as files, with a 404 for missing files. Use HTTPS and forward the protocol so admin cookies work. For support uploads and live replies, allow at least 12 MiB per request and use a proxy read timeout over 20 seconds.
 
 ## Android app
 

@@ -4,6 +4,7 @@ import api from '../../api/axios';
 interface Rates {
   single: number;
   jodi: number;
+  red_bracket: number;
   single_panna: number;
   double_panna: number;
   triple_panna: number;
@@ -13,11 +14,12 @@ interface Rates {
 
 const FIELDS: { key: keyof Rates; label: string }[] = [
   { key: 'single',       label: 'Single Digit' },
-  { key: 'jodi',         label: 'Jodi Digit'   },
+  { key: 'jodi',         label: 'Jodi Digits'  },
+  { key: 'red_bracket',  label: 'Red Brackets' },
   { key: 'single_panna', label: 'Single Pana'  },
   { key: 'double_panna', label: 'Double Pana'  },
   { key: 'triple_panna', label: 'Triple Pana'  },
-  { key: 'half_sangam',  label: 'Half Sangam'  },
+  { key: 'half_sangam',  label: 'Half Sangam A and B (shared rate)' },
   { key: 'full_sangam',  label: 'Full Sangam'  },
 ];
 
@@ -35,7 +37,7 @@ export default function GameRates() {
 
   const save = async () => {
     if (!rates) return;
-    if (!confirm('Save new rates? These apply to all markets.')) return;
+    if (!confirm('Save the default rates for future bids? Market overrides still apply.')) return;
     setSaving(true);
     try {
       await api.post('/admin/game-rates', rates);
@@ -60,7 +62,7 @@ export default function GameRates() {
       <div>
         <h1 className="text-xl md:text-2xl font-bold text-slate-100">Game Rates</h1>
         <p className="text-xs text-slate-500 mt-1">
-          Value = payout multiplier. E.g. single = 9.5 means ₹1 bet pays ₹9.5.
+          Each value is the payout for a winning ₹1 bid. These are the default rates for markets without an override.
         </p>
       </div>
 

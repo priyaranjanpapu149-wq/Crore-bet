@@ -1,3 +1,5 @@
+import java.net.URI
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -12,8 +14,23 @@ val releaseProperties = Properties()
 if (releasePropertiesFile.exists()) {
     releasePropertiesFile.inputStream().use { releaseProperties.load(it) }
 }
-if (gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) } && !releasePropertiesFile.exists()) {
-    throw GradleException("Release signing is not configured. Create android/key.properties using your own keystore.")
+if (gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) {
+    val apiBaseUrl = (findProperty("dart-defines") as? String).orEmpty()
+        .split(',')
+        .filter { it.isNotEmpty() }
+        .map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+        .lastOrNull { it.startsWith("API_BASE_URL=") }
+        ?.substringAfter('=')
+    val apiOrigin = apiBaseUrl?.let { runCatching { URI(it) }.getOrNull() }
+    if (apiOrigin?.scheme != "https" || apiOrigin.host.isNullOrBlank() ||
+        apiOrigin.rawUserInfo != null || apiOrigin.rawQuery != null ||
+        apiOrigin.rawFragment != null || apiOrigin.rawPath !in listOf("", "/")
+    ) {
+        throw GradleException("Pass the HTTPS backend origin with --dart-define=API_BASE_URL=https://YOUR_BACKEND_HOST/.")
+    }
+    if (!releasePropertiesFile.exists()) {
+        throw GradleException("Release signing is not configured. Create android/key.properties using your own keystore.")
+    }
 }
 
 android {

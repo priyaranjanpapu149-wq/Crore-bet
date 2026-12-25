@@ -83,7 +83,7 @@ export default function Home() {
   const rateRows = [
     { label: 'Single Digit', key: 'rate_single' },
     { label: 'Jodi Digits', key: 'rate_jodi' },
-    { label: 'Red Brackets', key: 'rate_jodi' },
+    { label: 'Red Brackets', key: 'rate_red_bracket' },
     { label: 'Single Pana', key: 'rate_singlepatti' },
     { label: 'Double Pana', key: 'rate_doublepatti' },
     { label: 'Triple Pana', key: 'rate_triplepatti' },
@@ -136,7 +136,7 @@ export default function Home() {
                {/* Download buttons */}
             <div className="flex flex-wrap gap-3 items-center">
               <a
-                href={import.meta.env.VITE_APP_DOWNLOAD_URL || 'https://crorebetapp.com/apk/crorebetapp.apk'}
+                href={import.meta.env.VITE_APP_DOWNLOAD_URL || '/apk/crorebetapp.apk'}
                 download
                 className="group relative transition-transform hover:scale-105 active:scale-95"
               >
